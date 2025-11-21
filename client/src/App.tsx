@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
-import bgImage from "@assets/generated_images/silky_blue_liquid_titanium_texture.png";
+import bgImage from "@assets/generated_images/solid_silver_with_blue_shimmer_radial_gradient.png";
 
 function Router() {
   return (
@@ -28,9 +28,9 @@ function App() {
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
+            backgroundAttachment: 'fixed',
           }}
         />
-        <div className="fixed inset-0 z-[-1] bg-white/30 mix-blend-overlay" /> {/* Light overlay for extra brightness */}
         
         <Toaster />
         <Router />
