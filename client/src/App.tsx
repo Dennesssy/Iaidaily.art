@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
+import bgImage from "@assets/generated_images/silky_blue_liquid_titanium_texture.png";
 
 function Router() {
   return (
@@ -19,6 +20,18 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        {/* Background Wrapper */}
+        <div 
+          className="fixed inset-0 z-[-1]"
+          style={{
+            backgroundImage: `url(${bgImage})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
+          }}
+        />
+        <div className="fixed inset-0 z-[-1] bg-white/30 mix-blend-overlay" /> {/* Light overlay for extra brightness */}
+        
         <Toaster />
         <Router />
       </TooltipProvider>
