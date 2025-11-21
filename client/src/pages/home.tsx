@@ -5,8 +5,25 @@ import { FeedGrid } from "@/components/feed/FeedGrid";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
 
 export default function Home() {
+  const [activeTag, setActiveTag] = useState('For You');
+  const tags = ['Following', 'For You', '#neon', '#cyberpunk', '#architecture', '#sora', '#design'];
+
+  const handleTagClick = (tag: string) => {
+    setActiveTag(tag);
+    if (tag.startsWith('#')) {
+      alert(`Filtering by ${tag}...`);
+    }
+  };
+
+  const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      alert(`Searching for: ${(e.target as HTMLInputElement).value}`);
+    }
+  };
+
   return (
     <div className="flex min-h-screen bg-background text-foreground font-sans selection:bg-primary/30">
       <Sidebar />
@@ -19,14 +36,25 @@ export default function Home() {
             <Input 
               placeholder="Search Instagram..." 
               className="pl-9 bg-secondary/50 border-transparent focus-visible:bg-background focus-visible:ring-1 focus-visible:ring-primary/50 transition-all rounded-xl h-10"
+              onKeyDown={handleSearch}
             />
           </div>
           
           <div className="flex items-center gap-2 ml-auto">
-            <Button variant="ghost" size="sm" className="hidden sm:flex gap-2 text-muted-foreground hover:text-foreground">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="hidden sm:flex gap-2 text-muted-foreground hover:text-foreground cursor-pointer"
+              onClick={() => alert('Profile clicked')}
+            >
               <span className="text-xs font-medium">Neal Post</span>
             </Button>
-            <Button size="icon" variant="outline" className="rounded-xl border-border hover:bg-secondary hover:text-foreground">
+            <Button 
+              size="icon" 
+              variant="outline" 
+              className="rounded-xl border-border hover:bg-secondary hover:text-foreground cursor-pointer"
+              onClick={() => alert('Filters opened')}
+            >
                <SlidersHorizontal className="size-4" />
             </Button>
           </div>
@@ -37,17 +65,18 @@ export default function Home() {
           {/* Status/Updates */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
-               <div className="flex items-center gap-2 text-sm text-muted-foreground">
+               <div className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors" onClick={() => alert('Refreshing feed...')}>
                   <span className="size-2 bg-primary rounded-full animate-pulse"></span>
                   Updated 5 minutes ago
                </div>
             </div>
             
             <div className="flex flex-wrap gap-2">
-               {['Following', 'For You', '#neon', '#cyberpunk', '#architecture', '#sora', '#design'].map((tag, i) => (
+               {tags.map((tag, i) => (
                  <button 
                    key={tag}
-                   className={`px-4 py-1.5 rounded-full text-xs font-medium border transition-all ${i === 1 
+                   onClick={() => handleTagClick(tag)}
+                   className={`px-4 py-1.5 rounded-full text-xs font-medium border transition-all hover:scale-105 active:scale-95 ${activeTag === tag
                      ? 'bg-primary text-white border-primary shadow-[0_0_15px_rgba(255,75,110,0.4)]' 
                      : 'bg-card border-border text-muted-foreground hover:border-primary/50 hover:text-foreground'}`}
                  >
@@ -63,6 +92,12 @@ export default function Home() {
           <div>
              <div className="flex items-center justify-between mb-4">
                <h2 className="font-display font-bold text-xl">Lazy Vrid</h2>
+               <button 
+                 onClick={() => alert('Sort options opened')}
+                 className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+               >
+                 Sort
+               </button>
              </div>
              <FeedGrid />
           </div>
