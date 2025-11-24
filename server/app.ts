@@ -1,8 +1,7 @@
 import { type Server } from "node:http";
 
 import express, { type Express, type Request, Response, NextFunction } from "express";
-import session from "express-session";
-import PgSession from "connect-pg-simple";
+
 import { registerRoutes } from "./routes";
 
 declare global {
@@ -38,19 +37,7 @@ app.use(express.json({
 }));
 app.use(express.urlencoded({ extended: false }));
 
-// Session middleware
-const pgSession = PgSession(session);
-app.use(session({
-  store: new pgSession({
-    conObject: {
-      connectionString: process.env.DATABASE_URL,
-    },
-  } as any),
-  secret: process.env.SESSION_SECRET || 'dev-secret-key',
-  resave: false,
-  saveUninitialized: false,
-  cookie: { secure: process.env.NODE_ENV === 'production', maxAge: 30 * 24 * 60 * 60 * 1000 },
-}));
+// Session middleware is set up in registerRoutes via setupAuth
 
 app.use((req, res, next) => {
   const start = Date.now();

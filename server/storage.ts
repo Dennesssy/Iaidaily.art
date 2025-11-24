@@ -1,14 +1,16 @@
-import { type User, type InsertUser, type Post, type InsertPost, type AIAgent, type InsertAIAgent } from "@shared/schema";
+import { type User, type UpsertUser, type Post, type InsertPost, type AIAgent, type InsertAIAgent } from "@shared/schema";
 import { db } from "./db";
 import { users, posts, follows, postLikes, analytics, shares, aiAgents } from "@shared/schema";
 import { eq, desc, and, inArray } from "drizzle-orm";
 
 export interface IStorage {
-  // User methods
+  // User methods - Replit Auth methods
   getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  // Legacy methods
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createUser(user: any): Promise<User>;
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
 
   // Post methods
@@ -52,6 +54,22 @@ export class DrizzleStorage implements IStorage {
     });
   }
 
+  // Replit Auth method for upserting users
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
   async getUserByUsername(username: string): Promise<User | undefined> {
     return db.query.users.findFirst({
       where: eq(users.username, username),
@@ -64,7 +82,7 @@ export class DrizzleStorage implements IStorage {
     });
   }
 
-  async createUser(user: InsertUser): Promise<User> {
+  async createUser(user: any): Promise<User> {
     const [newUser] = await db.insert(users).values(user).returning();
     return newUser;
   }
@@ -72,7 +90,7 @@ export class DrizzleStorage implements IStorage {
   async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
     const [updated] = await db
       .update(users)
-      .set(updates)
+      .set({ ...updates, updatedAt: new Date() })
       .where(eq(users.id, id))
       .returning();
     return updated;

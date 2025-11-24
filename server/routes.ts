@@ -1,8 +1,8 @@
 import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, insertPostSchema, insertAIAgentSchema } from "@shared/schema";
-import bcrypt from "bcrypt";
+import { insertPostSchema, insertAIAgentSchema } from "@shared/schema";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 
 declare global {
   namespace Express {
@@ -13,82 +13,19 @@ declare global {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth Routes
-  app.post("/api/auth/signup", async (req, res) => {
+  // Setup Replit Auth (handles /api/login, /api/logout, /api/callback)
+  await setupAuth(app);
+
+  // Auth routes
+  app.get("/api/auth/user", isAuthenticated, async (req: any, res) => {
     try {
-      const { username, email, password, displayName } = req.body;
-
-      if (!username || !email || !password) {
-        return res.status(400).json({ error: "Missing required fields" });
-      }
-
-      const existing = await storage.getUserByUsername(username);
-      if (existing) {
-        return res.status(409).json({ error: "Username already taken" });
-      }
-
-      const existingEmail = await storage.getUserByEmail(email);
-      if (existingEmail) {
-        return res.status(409).json({ error: "Email already registered" });
-      }
-
-      const hashedPassword = await bcrypt.hash(password, 10);
-      const user = await storage.createUser({
-        username,
-        email,
-        password: hashedPassword,
-        displayName: displayName || username,
-      });
-
-      (req as any).session.userId = user.id;
-      res.json({ user: { id: user.id, username: user.username, email: user.email } });
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
     } catch (error) {
-      res.status(500).json({ error: "Signup failed" });
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
     }
-  });
-
-  app.post("/api/auth/login", async (req, res) => {
-    try {
-      const { username, password } = req.body;
-
-      if (!username || !password) {
-        return res.status(400).json({ error: "Missing username or password" });
-      }
-
-      const user = await storage.getUserByUsername(username);
-      if (!user) {
-        return res.status(401).json({ error: "Invalid credentials" });
-      }
-
-      const validPassword = await bcrypt.compare(password, user.password);
-      if (!validPassword) {
-        return res.status(401).json({ error: "Invalid credentials" });
-      }
-
-      (req as any).session.userId = user.id;
-      res.json({ user: { id: user.id, username: user.username, email: user.email } });
-    } catch (error) {
-      res.status(500).json({ error: "Login failed" });
-    }
-  });
-
-  app.post("/api/auth/logout", (req, res) => {
-    req.session.destroy(() => {
-      res.json({ success: true });
-    });
-  });
-
-  app.get("/api/auth/me", async (req, res) => {
-    if (!(req as any).session.userId) {
-      return res.status(401).json({ error: "Not authenticated" });
-    }
-
-    const user = await storage.getUser((req as any).session.userId);
-    if (!user) {
-      return res.status(404).json({ error: "User not found" });
-    }
-
-    res.json({ user: { id: user.id, username: user.username, email: user.email, displayName: user.displayName, avatar: user.avatar, accountType: user.accountType } });
   });
 
   // User Routes

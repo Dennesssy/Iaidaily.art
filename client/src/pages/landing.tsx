@@ -15,16 +15,16 @@ export default function Landing() {
             <h1 className="font-display font-bold text-lg">CreativeHub</h1>
           </div>
           <div className="flex items-center gap-4">
-            <Link href="/login">
+            <a href="/api/login">
               <Button variant="outline" className="rounded-lg border-border">
                 Sign In
               </Button>
-            </Link>
-            <Link href="/signup">
+            </a>
+            <a href="/api/login">
               <Button className="rounded-lg bg-primary hover:bg-primary/90">
                 Get Started →
               </Button>
-            </Link>
+            </a>
           </div>
         </div>
       </nav>
@@ -51,12 +51,12 @@ export default function Landing() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center pt-6">
-            <Link href="/signup">
+            <a href="/api/login">
               <Button size="lg" className="rounded-lg gap-2 bg-primary hover:bg-primary/90 h-12 px-8 text-base">
                 Start Creating Now
                 <ArrowRight className="w-5 h-5" />
               </Button>
-            </Link>
+            </a>
             <Button size="lg" variant="outline" className="rounded-lg h-12 px-8 text-base border-border">
               Watch Demo
             </Button>
@@ -156,12 +156,12 @@ export default function Landing() {
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
             Join thousands of creators using AI to bring their visions to life. Start for free today.
           </p>
-          <Link href="/signup">
+          <a href="/api/login">
             <Button size="lg" className="rounded-lg gap-2 bg-primary hover:bg-primary/90 h-12 px-8 text-base">
               Sign Up Free
               <ArrowRight className="w-5 h-5" />
             </Button>
-          </Link>
+          </a>
         </div>
       </section>
 
