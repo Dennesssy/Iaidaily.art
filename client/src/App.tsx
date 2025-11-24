@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Editor from "@/pages/editor";
+import BusinessDashboard from "@/pages/business";
 import bgImage from "@assets/generated_images/solid_silver_with_blue_shimmer_radial_gradient.png";
 
 function Router() {
@@ -13,6 +14,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/editor" component={Editor} />
+      <Route path="/business" component={BusinessDashboard} />
       <Route component={NotFound} />
     </Switch>
   );

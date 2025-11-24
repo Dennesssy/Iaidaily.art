@@ -1,11 +1,13 @@
-import { Home, Compass, Activity, Bookmark, LayoutTemplate, PlusCircle, Settings, LogOut, Moon, Sun, Image as ImageIcon, Video, Film, Palette } from "lucide-react";
+import { Home, Compass, Activity, Bookmark, LayoutTemplate, PlusCircle, Settings, LogOut, Moon, Sun, Image as ImageIcon, Video, Film, Palette, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
+import { BusinessToggle } from "@/components/business/BusinessToggle";
 
 export function Sidebar() {
   const [location] = useLocation();
+  const [isBusinessMode, setIsBusinessMode] = useState(false);
   
   const navItems = [
     { icon: Home, label: "Feed", path: "/" },
@@ -14,6 +16,10 @@ export function Sidebar() {
     { icon: Bookmark, label: "Saved", path: "/saved" },
     { icon: LayoutTemplate, label: "Templates", path: "/templates" },
     { icon: Palette, label: "Studio", path: "/editor" },
+  ];
+
+  const businessItems = [
+    { icon: Building2, label: "Business Hub", path: "/business" }
   ];
 
   return (
@@ -41,6 +47,11 @@ export function Sidebar() {
           </div>
         </div>
 
+        {/* Business Mode Toggle */}
+        <div className="mb-6">
+          <BusinessToggle isBusinessMode={isBusinessMode} onToggle={setIsBusinessMode} />
+        </div>
+
         <nav className="space-y-1">
           {navItems.map((item) => {
             const isActive = location === item.path;
@@ -60,6 +71,31 @@ export function Sidebar() {
               </Link>
             );
           })}
+          
+          {/* Business Mode Items */}
+          {isBusinessMode && (
+            <>
+              <div className="my-4 h-px bg-border" />
+              {businessItems.map((item) => {
+                const isActive = location === item.path;
+                return (
+                  <Link key={item.path} href={item.path}>
+                    <button
+                      className={cn(
+                        "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group",
+                        isActive 
+                          ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25" 
+                          : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+                      )}
+                    >
+                      <item.icon className={cn("size-5", isActive ? "text-white" : "text-muted-foreground group-hover:text-foreground")} />
+                      {item.label}
+                    </button>
+                  </Link>
+                );
+              })}
+            </>
+          )}
         </nav>
       </div>
 
