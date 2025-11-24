@@ -2,6 +2,7 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { RightSidebar } from "@/components/layout/RightSidebar";
 import { StoryRail } from "@/components/feed/StoryRail";
 import { FeedGrid } from "@/components/feed/FeedGrid";
+import { Carousel } from "@/components/feed/Carousel";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -86,6 +87,20 @@ export default function Home() {
             </div>
 
             <StoryRail />
+          </div>
+
+          {/* Horizontal Carousel */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display font-bold text-lg">Trending Now</h2>
+              <button 
+                onClick={() => alert('View all trending')}
+                className="text-sm text-primary hover:text-primary/80 transition-colors cursor-pointer font-medium"
+              >
+                View All →
+              </button>
+            </div>
+            <Carousel />
           </div>
 
           {/* Main Feed */}
