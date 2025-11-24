@@ -7,6 +7,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Editor from "@/pages/editor";
 import BusinessDashboard from "@/pages/business";
+import Browse from "@/pages/browse";
 import bgImage from "@assets/generated_images/solid_silver_with_blue_shimmer_radial_gradient.png";
 
 function Router() {
@@ -15,6 +16,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/editor" component={Editor} />
       <Route path="/business" component={BusinessDashboard} />
+      <Route path="/browse" component={Browse} />
       <Route component={NotFound} />
     </Switch>
   );

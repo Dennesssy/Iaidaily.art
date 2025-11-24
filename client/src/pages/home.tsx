@@ -7,6 +7,7 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { Link } from "wouter";
 
 export default function Home() {
   const [activeTag, setActiveTag] = useState('For You');
@@ -42,6 +43,15 @@ export default function Home() {
           </div>
           
           <div className="flex items-center gap-2 ml-auto">
+            <Link href="/browse">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="rounded-lg border-border hover:bg-secondary hover:text-foreground cursor-pointer"
+              >
+                <span className="text-xs font-medium">Browse</span>
+              </Button>
+            </Link>
             <Button 
               variant="ghost" 
               size="sm" 
