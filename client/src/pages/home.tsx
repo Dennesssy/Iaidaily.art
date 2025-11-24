@@ -3,15 +3,31 @@ import { RightSidebar } from "@/components/layout/RightSidebar";
 import { StoryRail } from "@/components/feed/StoryRail";
 import { FeedGrid } from "@/components/feed/FeedGrid";
 import { Carousel } from "@/components/feed/Carousel";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal, LogOut } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useAuthMe, useLogout } from "@/lib/api";
 
 export default function Home() {
+  const [, setLocation] = useLocation();
+  const { data: authData, isLoading: authLoading, isError: authError } = useAuthMe();
+  const logoutMutation = useLogout();
   const [activeTag, setActiveTag] = useState('For You');
   const tags = ['Following', 'For You', '#neon', '#cyberpunk', '#architecture', '#sora', '#design'];
+
+  if (authLoading) return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+  if (authError) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen gap-4">
+        <p className="text-muted-foreground">Please sign in to continue</p>
+        <Link href="/login">
+          <Button>Sign In</Button>
+        </Link>
+      </div>
+    );
+  }
 
   const handleTagClick = (tag: string) => {
     setActiveTag(tag);
@@ -24,6 +40,11 @@ export default function Home() {
     if (e.key === 'Enter') {
       alert(`Searching for: ${(e.target as HTMLInputElement).value}`);
     }
+  };
+
+  const handleLogout = async () => {
+    await logoutMutation.mutateAsync();
+    setLocation("/login");
   };
 
   return (
@@ -57,16 +78,19 @@ export default function Home() {
               size="sm" 
               className="hidden sm:flex gap-2 text-muted-foreground hover:text-foreground cursor-pointer"
               onClick={() => alert('Profile clicked')}
+              data-testid="button-profile"
             >
-              <span className="text-xs font-medium">Neal Post</span>
+              <span className="text-xs font-medium">{authData?.user?.displayName || authData?.user?.username}</span>
             </Button>
             <Button 
               size="icon" 
               variant="outline" 
               className="rounded-xl border-border hover:bg-secondary hover:text-foreground cursor-pointer"
-              onClick={() => alert('Filters opened')}
+              onClick={handleLogout}
+              data-testid="button-logout"
+              title="Logout"
             >
-               <SlidersHorizontal className="size-4" />
+               <LogOut className="size-4" />
             </Button>
           </div>
         </header>
