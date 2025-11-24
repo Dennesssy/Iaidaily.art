@@ -69,15 +69,18 @@ export default function Signup() {
 
           <div className="space-y-2">
             <label className="text-sm font-medium">Username</label>
-            <Input
-              type="text"
-              placeholder="your_username"
-              value={formData.username}
-              onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-              disabled={signupMutation.isPending}
-              data-testid="input-username"
-              className="rounded-lg"
-            />
+            <div className="flex items-center rounded-lg border border-input bg-background px-3 py-2">
+              <span className="text-sm font-medium text-muted-foreground mr-2">iaidaily.art/</span>
+              <input
+                type="text"
+                placeholder="your_username"
+                value={formData.username}
+                onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                disabled={signupMutation.isPending}
+                data-testid="input-username"
+                className="flex-1 bg-transparent outline-none text-sm"
+              />
+            </div>
           </div>
 
           <div className="space-y-2">

@@ -1,12 +1,9 @@
 import { Sidebar } from "@/components/layout/Sidebar";
 import { RightSidebar } from "@/components/layout/RightSidebar";
-import { StoryRail } from "@/components/feed/StoryRail";
-import { FeedGrid } from "@/components/feed/FeedGrid";
-import { Carousel } from "@/components/feed/Carousel";
-import { Search, SlidersHorizontal, LogOut } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { BrowseTimeline } from "@/components/feed/BrowseTimeline";
+import { newsFeeds, userInterests } from "@/lib/browseData";
+import { LogOut, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuthMe, useLogout } from "@/lib/api";
 
@@ -14,8 +11,6 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const { data: authData, isLoading: authLoading, isError: authError } = useAuthMe();
   const logoutMutation = useLogout();
-  const [activeTag, setActiveTag] = useState('For You');
-  const tags = ['Following', 'For You', '#neon', '#cyberpunk', '#architecture', '#sora', '#design'];
 
   if (authLoading) return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
   if (authError) {
@@ -29,19 +24,6 @@ export default function Home() {
     );
   }
 
-  const handleTagClick = (tag: string) => {
-    setActiveTag(tag);
-    if (tag.startsWith('#')) {
-      alert(`Filtering by ${tag}...`);
-    }
-  };
-
-  const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      alert(`Searching for: ${(e.target as HTMLInputElement).value}`);
-    }
-  };
-
   const handleLogout = async () => {
     await logoutMutation.mutateAsync();
     setLocation("/login");
@@ -53,26 +35,18 @@ export default function Home() {
       
       <main className="flex-1 flex flex-col min-w-0 border-r border-sidebar-border">
         {/* Header */}
-        <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-border p-4 flex items-center gap-4">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search Instagram..." 
-              className="pl-9 bg-secondary/50 border-transparent focus-visible:bg-background focus-visible:ring-1 focus-visible:ring-primary/50 transition-all rounded-xl h-10"
-              onKeyDown={handleSearch}
-            />
+        <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-border p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <Compass className="size-5 text-primary" />
+            </div>
+            <div>
+              <h1 className="font-display font-bold text-lg">Home</h1>
+              <p className="text-xs text-muted-foreground">Your personalized feed</p>
+            </div>
           </div>
           
           <div className="flex items-center gap-2 ml-auto">
-            <Link href="/browse">
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="rounded-lg border-border hover:bg-secondary hover:text-foreground cursor-pointer"
-              >
-                <span className="text-xs font-medium">Browse</span>
-              </Button>
-            </Link>
             <Button 
               variant="ghost" 
               size="sm" 
@@ -97,63 +71,98 @@ export default function Home() {
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-8 no-scrollbar">
-          {/* Status/Updates */}
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-               <div className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors" onClick={() => alert('Refreshing feed...')}>
-                  <span className="size-2 bg-primary rounded-full animate-pulse"></span>
-                  Updated 5 minutes ago
-               </div>
-            </div>
-            
-            <div className="flex flex-wrap gap-2">
-               {tags.map((tag, i) => (
-                 <button 
-                   key={tag}
-                   onClick={() => handleTagClick(tag)}
-                   className={`px-4 py-1.5 rounded-full text-xs font-medium border transition-all hover:scale-105 active:scale-95 ${activeTag === tag
-                     ? 'bg-primary text-white border-primary shadow-[0_0_15px_rgba(255,75,110,0.4)]' 
-                     : 'bg-card border-border text-muted-foreground hover:border-primary/50 hover:text-foreground'}`}
-                 >
-                   {tag}
-                 </button>
-               ))}
-            </div>
-
-            <StoryRail />
-          </div>
-
-          {/* Horizontal Carousel */}
+          {/* Info Section */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display font-bold text-lg">Trending Now</h2>
-              <button 
-                onClick={() => alert('View all trending')}
-                className="text-sm text-primary hover:text-primary/80 transition-colors cursor-pointer font-medium"
-              >
-                View All →
-              </button>
+            <div className="bg-gradient-to-r from-primary/10 to-primary/5 rounded-xl p-4 border border-primary/20">
+              <h2 className="font-display font-bold text-sm uppercase tracking-wide text-primary mb-2">Personalized Feed</h2>
+              <p className="text-sm text-foreground">Based on your interests in {userInterests.slice(0, 3).join(', ')}, and more.</p>
             </div>
-            <Carousel />
+
+            {/* Your Interests */}
+            <div className="space-y-3">
+              <h3 className="font-display font-bold text-sm uppercase tracking-wide text-muted-foreground">Your Interests</h3>
+              <div className="flex flex-wrap gap-2">
+                {userInterests.slice(0, 6).map((interest) => (
+                  <span key={interest} className="px-3 py-1 rounded-full text-xs bg-card border border-border/50 text-foreground hover:border-primary/50 transition-colors cursor-pointer">
+                    {interest}
+                  </span>
+                ))}
+                <button className="px-3 py-1 rounded-full text-xs bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 transition-colors font-medium">
+                  + Edit
+                </button>
+              </div>
+            </div>
           </div>
 
-          {/* Main Feed */}
-          <div>
-             <div className="flex items-center justify-between mb-4">
-               <h2 className="font-display font-bold text-xl">Lazy Vrid</h2>
-               <button 
-                 onClick={() => alert('Sort options opened')}
-                 className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-               >
-                 Sort
-               </button>
-             </div>
-             <FeedGrid />
-          </div>
+          {/* Main Timeline */}
+          <BrowseTimeline />
         </div>
       </main>
 
-      <RightSidebar />
+      {/* Right Sidebar - RSS Feeds & News */}
+      <aside className="hidden lg:flex flex-col w-80 h-screen sticky top-0 border-l border-sidebar-border bg-sidebar/50 backdrop-blur-xl p-6 gap-6 overflow-y-auto no-scrollbar">
+        
+        {/* Subscribed Feeds */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display font-bold text-sm uppercase tracking-wide text-muted-foreground">News Feeds</h3>
+            <button 
+              onClick={() => alert('Add new feed')}
+              className="text-xs text-primary hover:text-primary/80 transition-colors font-medium cursor-pointer"
+            >
+              + Add
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {newsFeeds.map((feed) => (
+              <div
+                key={feed.id}
+                className="p-3 rounded-lg border border-border bg-card/50 hover:bg-card hover:border-primary/30 transition-all cursor-pointer group"
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-lg">{feed.icon}</span>
+                  <h4 className="font-semibold text-sm group-hover:text-primary transition-colors">{feed.name}</h4>
+                  {feed.active && (
+                    <span className="ml-auto text-xs bg-green-500/20 text-green-600 px-2 py-0.5 rounded-full font-medium">Active</span>
+                  )}
+                </div>
+                <div className="space-y-1">
+                  {feed.sources.map((source) => (
+                    <p key={source} className="text-xs text-muted-foreground hover:text-foreground transition-colors">{source}</p>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="h-px bg-border" />
+
+        {/* Trending Topics */}
+        <div className="space-y-4">
+          <h3 className="font-display font-bold text-sm uppercase tracking-wide text-muted-foreground">Trending Now</h3>
+          <div className="space-y-2">
+            {['#AIArt', '#DesignTrends', '#FutureOfCreativity', '#AIEthics'].map((trend) => (
+              <div
+                key={trend}
+                className="p-3 rounded-lg border border-border bg-card/50 hover:bg-card hover:border-primary/30 transition-all cursor-pointer group"
+              >
+                <p className="text-sm font-semibold group-hover:text-primary transition-colors">{trend}</p>
+                <p className="text-xs text-muted-foreground mt-1">1.2M posts</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="h-px bg-border" />
+
+        {/* Tips */}
+        <div className="p-4 rounded-lg bg-primary/5 border border-primary/20 space-y-2">
+          <p className="text-xs font-semibold text-primary">💡 Pro Tip</p>
+          <p className="text-xs text-muted-foreground">Follow creators and hashtags to personalize your feed even more.</p>
+        </div>
+      </aside>
     </div>
   );
 }
