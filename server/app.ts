@@ -1,7 +1,18 @@
 import { type Server } from "node:http";
 
 import express, { type Express, type Request, Response, NextFunction } from "express";
+import session from "express-session";
+import PgSession from "connect-pg-simple";
 import { registerRoutes } from "./routes";
+import { db } from "./db";
+
+declare global {
+  namespace Express {
+    interface Request {
+      session: session.Session & { userId?: string };
+    }
+  }
+}
 
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
@@ -27,6 +38,20 @@ app.use(express.json({
   }
 }));
 app.use(express.urlencoded({ extended: false }));
+
+// Session middleware
+const pgSession = PgSession(session);
+app.use(session({
+  store: new pgSession({
+    conObject: {
+      connectionString: process.env.DATABASE_URL,
+    },
+  }),
+  secret: process.env.SESSION_SECRET || 'dev-secret-key',
+  resave: false,
+  saveUninitialized: false,
+  cookie: { secure: process.env.NODE_ENV === 'production', maxAge: 30 * 24 * 60 * 60 * 1000 },
+}));
 
 app.use((req, res, next) => {
   const start = Date.now();
