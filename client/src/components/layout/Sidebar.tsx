@@ -1,4 +1,4 @@
-import { Home, Compass, Activity, Bookmark, LayoutTemplate, PlusCircle, Settings, LogOut, Moon, Sun, Image as ImageIcon, Video, Film } from "lucide-react";
+import { Home, Compass, Activity, Bookmark, LayoutTemplate, PlusCircle, Settings, LogOut, Moon, Sun, Image as ImageIcon, Video, Film, Palette } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
@@ -13,6 +13,7 @@ export function Sidebar() {
     { icon: Activity, label: "Activity", path: "/activity" },
     { icon: Bookmark, label: "Saved", path: "/saved" },
     { icon: LayoutTemplate, label: "Templates", path: "/templates" },
+    { icon: Palette, label: "Studio", path: "/editor" },
   ];
 
   return (
@@ -75,9 +76,11 @@ export function Sidebar() {
              <Button variant="outline" size="icon" className="rounded-xl border-sidebar-border bg-transparent hover:bg-sidebar-accent hover:text-primary hover:border-primary/50 transition-all">
                <Video className="size-4" />
              </Button>
-             <Button variant="outline" size="icon" className="rounded-xl border-primary bg-primary/10 text-primary shadow-[0_0_15px_rgba(255,75,110,0.3)]">
-               <PlusCircle className="size-4" />
-             </Button>
+             <Link href="/editor">
+               <Button variant="outline" size="icon" className="rounded-xl border-primary bg-primary/10 text-primary shadow-[0_0_15px_rgba(255,75,110,0.3)]">
+                 <PlusCircle className="size-4" />
+               </Button>
+             </Link>
           </div>
         </div>
 

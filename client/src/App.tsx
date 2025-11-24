@@ -5,12 +5,14 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
+import Editor from "@/pages/editor";
 import bgImage from "@assets/generated_images/solid_silver_with_blue_shimmer_radial_gradient.png";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/editor" component={Editor} />
       <Route component={NotFound} />
     </Switch>
   );
