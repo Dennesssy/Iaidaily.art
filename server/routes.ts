@@ -1,8 +1,16 @@
-import type { Express } from "express";
+import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertUserSchema, insertPostSchema, insertAIAgentSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
+
+declare global {
+  namespace Express {
+    interface Request {
+      userId?: string;
+    }
+  }
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth Routes
@@ -32,7 +40,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         displayName: displayName || username,
       });
 
-      req.session.userId = user.id;
+      (req as any).session.userId = user.id;
       res.json({ user: { id: user.id, username: user.username, email: user.email } });
     } catch (error) {
       res.status(500).json({ error: "Signup failed" });
@@ -57,7 +65,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ error: "Invalid credentials" });
       }
 
-      req.session.userId = user.id;
+      (req as any).session.userId = user.id;
       res.json({ user: { id: user.id, username: user.username, email: user.email } });
     } catch (error) {
       res.status(500).json({ error: "Login failed" });
@@ -71,11 +79,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/auth/me", async (req, res) => {
-    if (!req.session.userId) {
+    if (!(req as any).session.userId) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
-    const user = await storage.getUser(req.session.userId);
+    const user = await storage.getUser((req as any).session.userId);
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
@@ -117,7 +125,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.patch("/api/users/:id", async (req, res) => {
-    if (!req.session.userId || req.session.userId !== req.params.id) {
+    if (!(req as any).session.userId || (req as any).session.userId !== req.params.id) {
       return res.status(403).json({ error: "Unauthorized" });
     }
 
@@ -138,7 +146,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Post Routes
   app.post("/api/posts", async (req, res) => {
-    if (!req.session.userId) {
+    if (!(req as any).session.userId) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
@@ -150,7 +158,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const post = await storage.createPost({
-        userId: req.session.userId,
+        userId: (req as any).session.userId,
         caption,
         imageUrl: imageUrl || "",
         imageModel,
@@ -190,13 +198,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/feed", async (req, res) => {
-    if (!req.session.userId) {
+    if (!(req as any).session.userId) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
     try {
       const limit = parseInt(req.query.limit as string) || 20;
-      const posts = await storage.getFeedPosts(req.session.userId, limit);
+      const posts = await storage.getFeedPosts((req as any).session.userId, limit);
       res.json({ posts });
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch feed" });
@@ -204,7 +212,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.delete("/api/posts/:id", async (req, res) => {
-    if (!req.session.userId) {
+    if (!(req as any).session.userId) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
@@ -214,7 +222,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Post not found" });
       }
 
-      if (post.userId !== req.session.userId) {
+      if (post.userId !== (req as any).session.userId) {
         return res.status(403).json({ error: "Unauthorized" });
       }
 
@@ -227,12 +235,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Like Routes
   app.post("/api/posts/:id/like", async (req, res) => {
-    if (!req.session.userId) {
+    if (!(req as any).session.userId) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
     try {
-      await storage.likePost(req.params.id, req.session.userId);
+      await storage.likePost(req.params.id, (req as any).session.userId);
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to like post" });
@@ -240,12 +248,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.delete("/api/posts/:id/like", async (req, res) => {
-    if (!req.session.userId) {
+    if (!(req as any).session.userId) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
     try {
-      await storage.unlikePost(req.params.id, req.session.userId);
+      await storage.unlikePost(req.params.id, (req as any).session.userId);
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to unlike post" });
@@ -254,8 +262,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/posts/:id/likes", async (req, res) => {
     try {
-      const liked = req.session.userId
-        ? await storage.hasUserLikedPost(req.params.id, req.session.userId)
+      const liked = (req as any).session.userId
+        ? await storage.hasUserLikedPost(req.params.id, (req as any).session.userId)
         : false;
 
       res.json({ liked });
@@ -266,16 +274,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Follow Routes
   app.post("/api/users/:id/follow", async (req, res) => {
-    if (!req.session.userId) {
+    if (!(req as any).session.userId) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
-    if (req.session.userId === req.params.id) {
+    if ((req as any).session.userId === req.params.id) {
       return res.status(400).json({ error: "Cannot follow yourself" });
     }
 
     try {
-      await storage.follow(req.session.userId, req.params.id);
+      await storage.follow((req as any).session.userId, req.params.id);
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to follow user" });
@@ -283,12 +291,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.delete("/api/users/:id/follow", async (req, res) => {
-    if (!req.session.userId) {
+    if (!(req as any).session.userId) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
     try {
-      await storage.unfollow(req.session.userId, req.params.id);
+      await storage.unfollow((req as any).session.userId, req.params.id);
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to unfollow user" });
@@ -306,13 +314,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Share Routes
   app.post("/api/posts/:id/share", async (req, res) => {
-    if (!req.session.userId) {
+    if (!(req as any).session.userId) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
     try {
       const { platform, shareUrl } = req.body;
-      await storage.recordShare(req.params.id, req.session.userId, platform, shareUrl);
+      await storage.recordShare(req.params.id, (req as any).session.userId, platform, shareUrl);
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to record share" });
@@ -321,13 +329,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Analytics Routes
   app.post("/api/analytics", async (req, res) => {
-    if (!req.session.userId) {
+    if (!(req as any).session.userId) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
     try {
       const { eventType, metadata } = req.body;
-      await storage.recordAnalytic(req.session.userId, eventType, metadata);
+      await storage.recordAnalytic((req as any).session.userId, eventType, metadata);
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to record analytic" });
@@ -335,13 +343,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/analytics", async (req, res) => {
-    if (!req.session.userId) {
+    if (!(req as any).session.userId) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
     try {
       const days = parseInt(req.query.days as string) || 30;
-      const analytics = await storage.getUserAnalytics(req.session.userId, days);
+      const analytics = await storage.getUserAnalytics((req as any).session.userId, days);
       res.json({ analytics });
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch analytics" });
@@ -350,14 +358,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // AI Agent Routes (Business Mode)
   app.post("/api/ai-agents", async (req, res) => {
-    if (!req.session.userId) {
+    if (!(req as any).session.userId) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
     try {
       const { name, description, prompt } = req.body;
       const agent = await storage.createAIAgent({
-        userId: req.session.userId,
+        userId: (req as any).session.userId,
         name,
         description,
         prompt,
@@ -370,12 +378,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/ai-agents", async (req, res) => {
-    if (!req.session.userId) {
+    if (!(req as any).session.userId) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
     try {
-      const agents = await storage.getUserAIAgents(req.session.userId);
+      const agents = await storage.getUserAIAgents((req as any).session.userId);
       res.json({ agents });
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch AI agents" });
@@ -383,7 +391,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.delete("/api/ai-agents/:id", async (req, res) => {
-    if (!req.session.userId) {
+    if (!(req as any).session.userId) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 

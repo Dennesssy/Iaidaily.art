@@ -4,12 +4,11 @@ import express, { type Express, type Request, Response, NextFunction } from "exp
 import session from "express-session";
 import PgSession from "connect-pg-simple";
 import { registerRoutes } from "./routes";
-import { db } from "./db";
 
 declare global {
   namespace Express {
-    interface Request {
-      session: session.Session & { userId?: string };
+    interface User {
+      id: string;
     }
   }
 }
@@ -46,7 +45,7 @@ app.use(session({
     conObject: {
       connectionString: process.env.DATABASE_URL,
     },
-  }),
+  } as any),
   secret: process.env.SESSION_SECRET || 'dev-secret-key',
   resave: false,
   saveUninitialized: false,
