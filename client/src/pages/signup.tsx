@@ -140,11 +140,16 @@ export default function Signup() {
         </form>
 
         {/* Footer */}
-        <div className="text-center text-sm">
+        <div className="text-center text-sm space-y-3">
           <p className="text-muted-foreground">
             Already have an account?{" "}
             <Link href="/login">
               <span className="text-primary hover:underline cursor-pointer">Sign in</span>
+            </Link>
+          </p>
+          <p className="text-muted-foreground">
+            <Link href="/landing">
+              <span className="text-primary hover:underline cursor-pointer">← Back to landing</span>
             </Link>
           </p>
         </div>

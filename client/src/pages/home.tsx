@@ -42,7 +42,7 @@ export default function Home() {
             </div>
             <div>
               <h1 className="font-display font-bold text-lg">Home</h1>
-              <p className="text-xs text-muted-foreground">Your personalized feed</p>
+              <p className="text-xs text-muted-foreground">Browse feed & discover creators</p>
             </div>
           </div>
           
